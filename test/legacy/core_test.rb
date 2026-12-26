@@ -1145,6 +1145,21 @@ class ParanoidTest < ActiveSupport::TestCase
     assert_equal 0, paranoid_boolean.reload.paranoid_with_counter_caches_count
   end
 
+  def test_hard_destroy_after_soft_destroy_does_not_decrement_counters_again
+    paranoid_boolean = ParanoidBoolean.create!
+    ParanoidWithCounterCache.create!(paranoid_boolean: paranoid_boolean)
+    paranoid_with_counter_cache = ParanoidWithCounterCache
+      .create!(paranoid_boolean: paranoid_boolean)
+
+    paranoid_with_counter_cache.destroy
+
+    assert_equal 1, paranoid_boolean.reload.paranoid_with_counter_caches_count
+
+    paranoid_with_counter_cache.destroy_fully!
+
+    assert_equal 1, paranoid_boolean.reload.paranoid_with_counter_caches_count
+  end
+
   def test_hard_destroy_decrement_custom_counters
     paranoid_boolean = ParanoidBoolean.create!
     paranoid_with_custom_counter_cache = ParanoidWithCustomCounterCache

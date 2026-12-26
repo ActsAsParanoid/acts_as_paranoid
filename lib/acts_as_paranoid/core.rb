@@ -158,7 +158,7 @@ module ActsAsParanoid
           if persisted?
             self.class
               .delete_all!(_query_constraints_hash)
-            decrement_counters_on_associations
+            decrement_counters_on_associations unless deleted?
           end
 
           @destroyed = true
