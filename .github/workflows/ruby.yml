@@ -23,17 +23,6 @@ jobs:
           - active_record_72
           - active_record_80
           - active_record_81
-        exclude:
-          # The activerecord-jdbcsqlite3-adapter gem does not work with Rails
-          # 8.0 and above yet
-          - ruby: "jruby-10.0"
-            gemfile: active_record_80
-          - ruby: "jruby-10.0"
-            gemfile: active_record_81
-          - ruby: "jruby-10.1"
-            gemfile: active_record_80
-          - ruby: "jruby-10.1"
-            gemfile: active_record_81
 
     env:
       JRUBY_OPTS: --dev

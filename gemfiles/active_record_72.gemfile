@@ -24,8 +24,8 @@ group :development do
   gem "rubocop-performance", "~> 1.27"
   gem "rubocop-rake", "~> 0.7.1"
   gem "simplecov", "~> 1.2"
-  gem "sqlite3", "~> 2.0", platforms: [:ruby]
   gem "activerecord-jdbcsqlite3-adapter", "~> 72.0", platforms: [:jruby]
+  gem "sqlite3", "~> 2.0", platforms: [:ruby]
 end
 
 gemspec path: "../"
