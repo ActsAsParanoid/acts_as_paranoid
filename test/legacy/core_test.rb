@@ -496,6 +496,32 @@ class ParanoidTest < ActiveSupport::TestCase
     refute_predicate child, :destroyed?
   end
 
+  def test_failed_recover_does_not_recover_dependent_records
+    parent = ParanoidBoolean.create(name: "parent")
+    parent.create_paranoid_has_one_dependant(name: "child")
+    parent.destroy
+
+    parent.stub :valid?, false do
+      refute parent.recover
+    end
+
+    assert_equal 0, ParanoidHasOneDependant.count
+  end
+
+  def test_recover_can_be_repeated_after_it_failed
+    parent = ParanoidBoolean.create(name: "parent")
+    parent.create_paranoid_has_one_dependant(name: "child")
+    parent.destroy
+
+    parent.stub :valid?, false do
+      parent.recover
+    end
+
+    assert_predicate parent, :destroyed?
+    assert parent.recover
+    assert_equal 1, ParanoidHasOneDependant.count
+  end
+
   # Rails does not allow saving deleted records
   def test_no_save_after_destroy
     paranoid = ParanoidString.first
@@ -1170,6 +1196,19 @@ class ParanoidTest < ActiveSupport::TestCase
     paranoid_with_custom_counter_cache.destroy_fully!
 
     assert_equal 0, paranoid_boolean.reload.custom_counter_cache
+  end
+
+  def test_failed_recover_does_not_increment_counters
+    paranoid_boolean = ParanoidBoolean.create!
+    paranoid_with_counter_cache = ParanoidWithCounterCache
+      .create!(paranoid_boolean: paranoid_boolean)
+    paranoid_with_counter_cache.destroy
+
+    paranoid_with_counter_cache.stub :valid?, false do
+      refute paranoid_with_counter_cache.recover
+    end
+
+    assert_equal 0, paranoid_boolean.reload.paranoid_with_counter_caches_count
   end
 
   def test_increment_counters
