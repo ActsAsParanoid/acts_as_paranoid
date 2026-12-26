@@ -21,6 +21,7 @@ group :development do
   gem "rubocop-rake", "~> 0.7.1"
   gem "simplecov", "~> 1.2"
 
+  gem "activerecord-jdbcsqlite3-adapter", ">= 72", platforms: [:jruby]
   gem "sqlite3", "~> 2.0", platforms: [:ruby]
 end
 
