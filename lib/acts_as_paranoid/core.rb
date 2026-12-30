@@ -208,7 +208,6 @@ module ActsAsParanoid
 
       self.class.transaction do
         run_callbacks :recover do
-          increment_counters_on_associations
           deleted_value = paranoid_value
           self.paranoid_value = self.class.recovery_value
           result = if options[:raise_error]
@@ -216,7 +215,12 @@ module ActsAsParanoid
                    else
                      save
                    end
-          recover_dependent_associations(deleted_value, options) if options[:recursive]
+          if result
+            increment_counters_on_associations
+            recover_dependent_associations(deleted_value, options) if options[:recursive]
+          else
+            self.paranoid_value = deleted_value
+          end
           result
         end
       end
